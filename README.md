@@ -12,3 +12,19 @@ It helps you:
 - Log meals and calories against a daily limit
 - Review calorie progress with a color-coded calendar
 - Save your information automatically on your device
+
+## Run locally
+
+Install the dependencies:
+
+```bash
+npm install
+```
+
+Start the website:
+
+```bash
+npm run dev
+```
+
+Open the local address shown in the terminal, usually `http://localhost:3000`.
