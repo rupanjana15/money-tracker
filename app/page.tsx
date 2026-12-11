@@ -29,7 +29,7 @@ export default function Home(){
   const now=new Date();
   const [modal,setModal]=useState<"tx"|"account"|"editAccount"|"goal"|"editGoal"|"habit"|"meal"|null>(null), [editingGoal,setEditingGoal]=useState<Goal|null>(null), [editingAccount,setEditingAccount]=useState<Account|null>(null), [toast,setToast]=useState(""), [ready,setReady]=useState(false), [shownMonth,setShownMonth]=useState(monthKey(now)), [selectedDate,setSelectedDate]=useState(dateKey(now.getFullYear(),now.getMonth(),now.getDate()));
   useEffect(()=>{try{const s=localStorage.getItem("nest-clean-v1");if(s){const d=JSON.parse(s);setAccounts(d.accounts||[]);setTxs(d.txs||[]);setGoals((d.goals||[]).map((g:Goal)=>({...g,account:g.account||""})));setHabits((d.habits||[]).map((h:Habit)=>({...h,kind:h.kind||"habit",scheduled:h.scheduled||[],days:(h.days||[]).filter(x=>typeof x==="string")})));setCurrency(d.currency||"USD");setCalorieEntries(d.calorieEntries||[]);setCalorieGoal(d.calorieGoal||2000);setTheme(d.theme||"light")}}catch{}setReady(true)},[]);
-  useEffect(()=>{document.documentElement.dataset.theme=theme;if(ready)localStorage.setItem("nest-clean-v1",JSON.stringify({accounts,txs,goals,habits,currency,calorieEntries,calorieGoal,theme}))},[accounts,txs,goals,habits,currency,calorieEntries,calorieGoal,theme,ready]);
+  useEffect(()=>{document.documentElement.dataset.theme=theme;if(ready){try{localStorage.setItem("nest-clean-v1",JSON.stringify({accounts,txs,goals,habits,currency,calorieEntries,calorieGoal,theme}))}catch{/* storage unavailable or full */}}},[accounts,txs,goals,habits,currency,calorieEntries,calorieGoal,theme,ready]);
   useEffect(()=>{if(!modal)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setModal(null)};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[modal]);
   const money=(n:number)=>new Intl.NumberFormat(currency==="INR"?"en-IN":"en-US",{style:"currency",currency,maximumFractionDigits:currency==="JPY"?0:2}).format(n);
   const creditAccountNames=new Set(accounts.filter(a=>a.type==="Credit card").map(a=>a.name));
@@ -74,4 +74,4 @@ export default function Home(){
 }
 
 function Title({over,title,action,click}:{over:string,title:string,action:string,click:()=>void}){return <div className="title"><div><small>{over}</small><h2>{title}</h2></div><button onClick={click}>{action}</button></div>}
-function Field({n,label,type="text",placeholder=""}:{n:string,label:string,type?:string,placeholder?:string}){return <label>{label}<input required name={n} type={type} placeholder={placeholder}/></label>}
+function Field({n,label,type="text",placeholder=""}:{n:string,label:string,type?:string,placeholder?:string}){return <label>{label}<input required name={n} type={type} step={type==="number"?"any":undefined} placeholder={placeholder}/></label>}
